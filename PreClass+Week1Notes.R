@@ -1,5 +1,5 @@
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-#Pre Class
+#Week 1  
 #~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 help()
@@ -20,9 +20,6 @@ help(mean)
 #Don't save when RStudio asks as you close - your script holds your data not the
 #Environment
 
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
-#Week 1  
-#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
 #     1.1     Basic and Advanced Arrhythmic
 
@@ -84,7 +81,7 @@ c(1:5,19,3:8)
 # in its most basic form plot(x,y) where x and y are series of numbers 
 # with elements 1 and 1 paired and 2 and 2 paired and so on
 
-x <- c(3,7,2)
+x <- c(3,5,7)
 y <- c(5,2,5)
 plot(x,y)
 
@@ -93,11 +90,36 @@ plot(1:100/pi,sin(1:100/pi),type="b",col=c("red","green","blue"),
      pch=1:5, xlab="x [rad]", ylab="sin(x)")
 
 #Breakdown
-# plot( 1:100/pi, ......) this is our x value lets run a smaller version
+# plot( 1:100/pi, ......) this is our X value lets run a smaller version to see
 1:10/pi
-# just 1 to 100 divided by pi which is a constant defined by R
-# plot(... sin(1:100/pi), ...) this is our X value inside the () is the same as x
-# then we are taking the sin of that number basically we are plotting a sin func.
+# just 1 to 10 divided by pi which is a constant defined by R - so our X value is
+# 100 equidistant points along the X axis
+
+# plot(... sin(1:100/pi), ...) this is our Y value.
+# inside the () is the same as the X but we are then taking the sin of that number
+# basically we are plotting a sin function!
+
+# plot(...type="b",...) describes what type of plot we are looking for
+# "p" = points, "l" = lines, "b" = both lines and points, 
+# "c" = empty points and lines, "o" = over plotted points and lines
+# "h" = histogram, "n" = no points or lines
+plot(x,y, type ='p')
+plot(x,y, type ='l')
+plot(x,y, type ='b')
+plot(x,y, type ='c') #very similar to l but the lines do not quite reach the (x,y)
+plot(x,y, type ='o')
+plot(x,y, type ='h')
+plot(x,y, type ='n')
+
+# plot(...col=c("red","green","blue"),...) this determines the colors of points
+# there the colors R G and B will loop for all points (x1,y1)=red, (x2,y2)=green
+# (x3,y3)=blue and (x4,y4)=red again
+# lines will always be the first color specified here
+
+x <- c(3,5,7)
+y <- c(5,2,5)
+plot(x,y, type ="b", col = "blue")
+plot(x,y, type ="b", col = c("green","red"))
 
 
 
