@@ -20,6 +20,7 @@ help(mean)
 #Don't save when RStudio asks as you close - your script holds your data not the
 #Environment
 
+# The initial number in [] of the output is the
 
 #     1.1     Basic and Advanced Arrhythmic
 
@@ -31,6 +32,7 @@ sqrt(18.5)
 sin(72)
 sin(72*pi/180)
 
+# Variables
 x <- 2
 y <-3
 x
@@ -121,5 +123,121 @@ y <- c(5,2,5)
 plot(x,y, type ="b", col = "blue")
 plot(x,y, type ="b", col = c("green","red"))
 
+# plot(...pch=1:5,...) the pch value controls the shape of data points with values
+# from 0 to 25 
+# common pch 15-25 (solid shapes and fillable shapes)
+# use the arrow keys in the plots page to see all of the plots from this loop
+for (i in 15:25) plot(x,y, type ="b", col = "blue", pch = i)
 
+# Mode can be used to see what type an object is
+mode(1)
+x<-5.5
+mode(x)
+mode("abc") #R uses character for a single char or string
+x<-"text"
+mode(x)
+mode(TRUE)
+mode(T)
+mode(FALSE)
+mode(F)
+mode(7+5i)
+mode(plot)
+
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# 1.8 R Special Values
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+
+3^1000
+# numbers too large to defined are output as Inf (infinite)
+-3^1000
+1/0
+
+# NaN is found when the result does not make sense
+Inf - Inf
+0/0
+
+# NULL means no value
+# NA not avaliable a missing value or failed data
+NA==1
+1+NA
+max(c(NA,4,7))
+max(c(NA, 4, 7), na.rm=T)
+NA | TRUE
+NA & TRUE
+sort(c(5,3,NA,7))
+sort(c(5,3,NA,7),na.last=T)
+
+# NA == NA
+is.na(NA)
+is.null(NULL)
+is.nan(NaN)
+is.infinite(Inf)
+
+#     2.1     Execution Flow Control
+
+x <-c(3,5)
+if ( any(x > 4) ) "apples" else "oranges" # curly braces optional
+
+if ( any(x > 4) ) {                       # multi-line form – must use braces x <x+3 print(x)
+} else {
+  x <- x*2
+  print(x)
+}
+
+x <-c(1,2,3)
+if ( any(x > 4) ) {                       # multi-line form – must use braces x <x+3 print(x)
+} else {
+  x <- x*2
+  print(x)
+}
+
+# If an incomplete command is entered the
+# Entry panel will have + instead of >
+
+if(c(T,F)) { } 
+# ERROR message:
+# In if (c(T, F)) { :
+# the condition has length > 1
+# instead use and && and or || operators for multiple
+if(T&&T) { } 
+
+# To do an If else comparison for multiple values you
+# can use the ifelse() function
+x<-c(3,5,1,7)
+ifelse(x>4,"apples","oranges")
+
+for ( i in 1:3 ) print(paste("iteration",i))
+i # stays defined after loop
+
+i <- 1; while(i < 4) { print(i); i <- i+1 }
+
+
+# 2.2       Functions
+my.max <-function ( x, na.rm = F ) { 
+  x.max <- 0
+  for ( xx in x ) {
+    if ( is.na(xx) ) { 
+      if ( na.rm ) { 
+        next  #Skips argument and continues if NA
+      } else { 
+        return(NA) # NA will always be largest no need to continue
+      }
+    }
+    if(xx > x.max) {
+      x.max <- xx
+    }
+  }
+  x.max # return value = value of the last command
+}
+
+my.max(c(45,1,508,12,496,14))
+my.max(c(45,1,508,NA,12,496,14))
+my.max(c(45,1,508,NA,12,496,14), na.rm = TRUE)
+
+
+getwd()
+dir()  # or list.files()
+setwd("C:/Users/calln/Desktop/Brandeis")
+# dir.create()
+# source() can be used to open a file
 
