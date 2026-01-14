@@ -241,3 +241,24 @@ setwd("C:/Users/calln/Desktop/Brandeis")
 # dir.create()
 # source() can be used to open a file
 
+# you can bind function arguments to parameter names so
+# that arguments can be passed in any order
+
+#   Variable scoping
+# variables defined in a function are local to that function
+# local variables will hide global variables of the same name
+#
+# Inside the Function you can see global variables but any modifications made 
+# within the function are not saved on function exit
+# use << to save a variable in a function to the global environment
+
+T || never.defined.function() # Lazy Evaluation since you are using or
+# and the first value is true the answer will always be true the rest of the
+# data is not even read because it is a logical operator
+T | never.defined.function() # Can you explain why this does not work?
+# a single '|' is a element by element logical operator 
+c(T,T,F) & c(T,F,F)
+c(T,T,F) && c(T,F,F)
+
+
+
