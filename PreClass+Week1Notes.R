@@ -326,8 +326,30 @@ clrs[[2]] # for vectors, it’s the same as clrs[2]
 clrs[c(1,3)] <- c("scarlet", "black"); clrs # elements are assigned element by element
 # the order of indices should be the same order of new values 
 x<-c(3:8,NA); x
-x > 5 
+x > 5 # checks each element of x
 x[x>5] <- -1; x # NOTE: recycling of right hand side occurred here
+
+x<-c(3:8,NA); x
+x+1:7
+x+1:4
+#Warning message:
+#In x + 1:4 :
+#  longer object length is not a multiple of shorter object length
+exp(x)
+
+xx <- c(-2:2,NA); xx 
+xx > 0  # element by element return bool
+any(xx > 0)  # if any is true return true
+all(xx > 0)  # if all elements are true return true
+any(xx > 2)  # is at least one number greater than 2
+sum(xx > 0) # the sum of numbers above 0 but since NA present we dont know for sure
+sum(xx > 0, na.rm=TRUE) # number of positive elementss in xx, ignoring NA
+is.element(0,xx)        # is 0 present among elements of xx?
+is.element(c(2,10),xx)  # are 2 and 10 present among elements of xx?
+match(c(0,-2,10),xx)    # at what positions do 0, -2, 10 occur in xx?
+
+
+
 
 
 
