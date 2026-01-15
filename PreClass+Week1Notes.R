@@ -348,6 +348,72 @@ is.element(0,xx)        # is 0 present among elements of xx?
 is.element(c(2,10),xx)  # are 2 and 10 present among elements of xx?
 match(c(0,-2,10),xx)    # at what positions do 0, -2, 10 occur in xx?
 
+yy <- c(3,-3,5,-5,4,4)     # create a vector
+sort(yy)                   # sort vector
+order(yy)                  # find sorting order for the argument
+yy[order(yy)]              # sorting=reshuffling a vector into its sorting order
+rev(yy[order(yy)])         # revert the order of the argument
+yy[order(yy,decreasing=T)] # reshuffle using decreasing sorting order
+sort(yy,decreasing=T)      # same thing, but shorter: just decreasing sort
+(xx > -1) & (xx < 2)       # Important! &, not &&! xx from previous snippet
+xx[(xx > -1) & (xx < 2) ]
+
+# 3.5     Matrices
+# Can only hold data of one type
+
+m <- matrix(1:12, nrow=4, byrow = T); m 
+y <- -1:2
+m.new <- m + y; m.new
+mode(m)
+class(m)
+
+#accessing 
+
+m.new[,2]    # all rows; column 2
+m.new[c(1,3),]   # rows 1,3; all columns
+m.new
+m.new[-c(1,3),]  # discard rows 1,3; select all columns
+m.new[-c(2,4),-c(2,4)] 
+t(m)
+dim(m) 
+length(m)
+rownames(m) # no row names currently assigned
+rownames(m) <- c('a','b','c','d') # assign names to rows of a matrix
+colnames(m) <- c('x','y','w')     # assign names to columns
+rownames(m)
+m
+
+
+# 3.6     Lists
+# can have an arbitrary number of elements of any R object
+a <- list()
+a[[1]] <- "first el"
+a[[2]] <- 2
+a[[5]] <- 1:3
+a
+
+b <- list(name="some name",
+          num.id=1234,
+          some.array=c(5,6,7),
+          a.mat=matrix(1:2,nrow=2,ncol=3),
+          another.list=list(a="a",b=1))
+b
+b[2]       # returns a "slice" from the original list, a sub-list of a single value
+class(b[2]) 
+b[[2]] 
+class(b[[2]]) 
+b$num.id
+b$numid # no value in the list called numid
+b[["num.id"]] 
+z <-"num.id"; b[[z]]
+
+
+
+
+
+
+
+
 
 
 
