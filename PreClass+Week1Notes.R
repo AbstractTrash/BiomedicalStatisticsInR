@@ -68,14 +68,15 @@ a*b
 #     1.2     Sequences and loops
 
 1:10
-
+z <- seq(1,1.4,by = 0.1); z 
 x<-1
 for( i in 1:3 ) print(x+i)
 
 c(1,5,7,2,19,179)
-
 c(1:5,19,3:8)
 
+x<-c(1,2,6); y<-c(4.2,6.3)
+c(x,y)
 
 #     1.3     Plotting
 
@@ -157,7 +158,7 @@ Inf - Inf
 0/0
 
 # NULL means no value
-# NA not avaliable a missing value or failed data
+# NA not available a missing value or failed data
 NA==1
 1+NA
 max(c(NA,4,7))
@@ -172,6 +173,7 @@ is.na(NA)
 is.null(NULL)
 is.nan(NaN)
 is.infinite(Inf)
+length(y); length(1); length(NA); length(NULL)
 
 #     2.1     Execution Flow Control
 
@@ -234,6 +236,8 @@ my.max(c(45,1,508,12,496,14))
 my.max(c(45,1,508,NA,12,496,14))
 my.max(c(45,1,508,NA,12,496,14), na.rm = TRUE)
 
+w <- rnorm(5); w # creates a random sample of a specified size
+# from a normal distribution
 
 getwd()
 dir()  # or list.files()
@@ -252,13 +256,78 @@ setwd("C:/Users/calln/Desktop/Brandeis")
 # within the function are not saved on function exit
 # use << to save a variable in a function to the global environment
 
-T || never.defined.function() # Lazy Evaluation since you are using or
-# and the first value is true the answer will always be true the rest of the
-# data is not even read because it is a logical operator
+
 T | never.defined.function() # Can you explain why this does not work?
 # a single '|' is a element by element logical operator 
 c(T,T,F) & c(T,F,F)
 c(T,T,F) && c(T,F,F)
+T || never.defined.function() # Lazy Evaluation since you are using or
+# and the first value is true the answer will always be true the rest of the
+# data is not even read because it is a logical operator
+
+f <- function(x,y=some.function(),z=some.var) { 
+  if ( x == 0 ) print("DONE") 
+  if ( x == 1 ) print(y) 
+  if ( x == 2 ) print(z) }
+f(0) # Lazy Evaluation in a function
+# f(1)
+# Error in some.function() : could not find function "some.function"
+# Called from: print(y)
+# f(2) 
+# Browse[1]>       awaits an input for some.var
+some.var <- 3; f(2)
+
+# R is built for vectorized operations and can handle them much faster than looping
+# system.time() can be used to see how long a command took to execute
+x <- numeric(10000000) # create vector with 10 million elements 
+system.time(x[] <- 1) # vector assignment, 1 to each element user system elapsed
+system.time(for(i in 1:length(x)) x[i] <- 1)
+
+
+m <-data.frame(A=c(1,2,3), B=c(4,5,6), C=c(7,8,9), D=c(10,11,12)); m
+# MARGIN=1 Rows  MARGIN=2 Columns 
+apply(m,MARGIN=1,max) # finding the max of each row
+apply(m,MARGIN=2,function(x) { sum(x^2) } ) 
+#apply allows us to access and alter arrays and matrices easier and faster than loops
+
+# Vector Accessing
+clrs <- c("red","blue","gray","pink","cyan"); clrs
+clrs[1]
+j<-1; clrs[j] # inside brackets can be complex or functions
+clrs[1:3]
+k<-c(1,3,5); clrs[k]
+k<-c(1,3,1); clrs[k]
+clrs[c(-1,-4)] #negative indexes are excluded
+
+z <- integer(0); length(z) # creates an empty vector of integers
+clrs[z] # passing in an empty vector selects empty subset
+clrs[6] # out of bounds
+clrs[c(2,6,3)] ; clrs[c(2,NA,3)]
+
+# vector elements can be named and accessed by that name
+y <- 2:6; y
+names(y) <- clrs; y   
+y[c("blue","pink","green")]
+
+
+clrs <- c("red","blue","gray","pink","cyan"); clrs
+clrs[c(T,F,F,T,F)]   # selects elements at ‘TRUE’ positions
+clrs[c(T,F,F,T,F,T)] # last T out of bounds: returns NA
+clrs[c(T,F,F,T,F,F)]
+clrs[c(T,F,F,T,NA)]  # NA is logical
+clrs[c(T,F)] # if indexing vector is short, it is recycled!
+
+x <- c(12,-3,7,-5,6)
+x[x>0] # selects only positive elements from x!
+clrs[[2]] # for vectors, it’s the same as clrs[2]
+# clrs[[c(2,3)]] # cannot use multiple indexes at once with [[ ]] ! 
+# Error in clrs[[c(2, 3)]] : incorrect number of subscripts
+
+clrs[c(1,3)] <- c("scarlet", "black"); clrs # elements are assigned element by element
+# the order of indices should be the same order of new values 
+x<-c(3:8,NA); x
+x > 5 
+x[x>5] <- -1; x # NOTE: recycling of right hand side occurred here
 
 
 
