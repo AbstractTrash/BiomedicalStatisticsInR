@@ -239,12 +239,6 @@ my.max(c(45,1,508,NA,12,496,14), na.rm = TRUE)
 w <- rnorm(5); w # creates a random sample of a specified size
 # from a normal distribution
 
-getwd()
-dir()  # or list.files()
-setwd("C:/Users/calln/Desktop/Brandeis")
-# dir.create()
-# source() can be used to open a file
-
 # you can bind function arguments to parameter names so
 # that arguments can be passed in any order
 
@@ -407,15 +401,108 @@ b$numid # no value in the list called numid
 b[["num.id"]] 
 z <-"num.id"; b[[z]]
 
+# Data Frames
+
+m1 <- cbind(age=c(23,43,32),sex=c("M","F","M")) ; m1
+class(m1)
+mode(m1)
+
+m2 <- data.frame(age=c(23,43,32),sex=I(c("M","F","M"))) ; m2 
+class(m2)
+mode(m2)
+m2$age       # we can use list operator ‘$’ to access dataframe columns
+mode(m2$age)
+mode(m2$sex)
+m2[1:2,]             # matrix-like access: extract 1st and 2nd rows, all columns
+class(m2[1:2,])
+m2[,1]; mode(m2[,1]) # select single column using matrix-like access
+m2[1,3] <- T         # assign a value into a new column
+m2
+dim(m2) # rows and cols
+length(m2)
+attach(m2); age # Promotes each column into accessible variable of same name
+age
+
+# 3.8       Factors
+# store values as well as being aware of the full set of allowed values
+# internally represented as numbers (think enums?)
+# Factors can be ordered
+
+s <-c("M","F","M") 
+f <-as.factor(s); f # Uses all unique values in s as levels (will miss anything not present)
+as.numeric(s)
+# Warning message:
+# NAs introduced by coercion 
+as.numeric(f)
+levels(f)
+as.character(f)
+f[3]<-"Z"; f
+# Warning message:
+# In `[<-.factor`(`*tmp*`, 3, value = "Z") :
+#   invalid factor level, NA generated
+
+#The ‘AsIs’ I() operator protects a vector of character values from
+# automatic conversion into a factor.
 
 
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+# 4   Packages and Datasets 
+#~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
 
+if (!require("BiocManager", quietly = TRUE))
+     install.packages("BiocManager")
+# Alternatively, one can use the source command:
+# source("http://www.bioconductor.org/biocLite.R")
+BiocManager::install("limma")
 
+library() # shows list of available libraries
+library(limma) # import library into current session
+HelloToLS <- "hello"
+ls() # makes a list of active object names in this session
+rm(HelloToLS) # used to delete objects from the session
+ls() 
 
+if (!require("BiocManager", quietly = TRUE))
+  install.packages("BiocManager")
+BiocManager::install("ALL") # this downloads other required packages that ALL
+# Depends on as well and automatically resolves it
+# once run one time ALL is on the computer and can be immediately loaded into R
 
+library(ALL) 
+data(ALL) #Acute Lympoblastic Leukemia
 
+dim(pData(ALL))      # 128 samples (patients), 21 characteristics for each
+colnames(pData(ALL)) # what data are available for each patient?
+dim(exprs(ALL))      # expression of 12625 genes (rows) measured in 128 patients (columns)
+pData(ALL)[1:3,1:5]  # let’s take a peek at small part of pData table
+exprs(ALL)[1:5,1:3]  # expression data; rows=genes, columns=patients
+# when loading data always good to take a look to ensure it was transferred correctly
 
+class(ALL) # all is an object of class ExpressionSet
+class(pData(ALL)) # pData returns data frame with clinical info
+class(pData(ALL)[,1]) # 1st column of clinical info is a char vector
+class(pData(ALL)[,"age"]) # column named “age” is a numeric vector
+class(pData(ALL)$sex) # data frames (and lists) allow access with ‘$’
+unlist(lapply(pData(ALL)[,1:12],class)) # apply class to each element
+table(pData(ALL)[,"sex"])
+varMetadata(ALL) # show list of all variables
 
+# Loading and Saving data
 
+getwd()
+setwd("C:/Users/calln/Desktop/Brandeis/RBIF_111") 
 
+?write.table
+?read.table
 
+write.table(pData(ALL)[1:5,1:5], "ALLtmp.txt", quote=F, sep="\t", col.names=T, row.names=F)
+all.tmp <- read.table("ALLtmp.txt",sep="\t", header=T)
+all.tmp
+
+colnames(pData(ALL))[1:5]              # column names in the original data
+colnames(all.tmp)                      # column names in the table we read back: ok
+unlist(lapply(pData(ALL)[1:5], class)) # column data types, original
+sapply(all.tmp,class)                  # column data types, read back
+# Note the changes in type of cod, sex, and BT
+# you can define column classes in read.table with the colClasses Argument
+all.tmp$diagnosis <as.character(all.tmp$diagnosis)
