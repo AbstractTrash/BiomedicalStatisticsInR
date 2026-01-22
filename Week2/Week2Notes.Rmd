@@ -120,7 +120,7 @@ y<-rnorm(20); mean(y)
 ```{r}
 y <- rnorm(100); hist(y,breaks = 20)
 ```
-## Week2: Population vs Sample Statistics COME BACK TO THIS
+## Week2: Population vs Sample Statistics
 
 Population mean ( μ ): the true mean of the entire population
 
@@ -267,8 +267,19 @@ library(data.table)
 normalityfindR(DT=as.data.table(blood_storage),cols=c(2,6,12,20))
 
 ```
-# Mann-Whitney U Test
+# Mann-Whitney U Test aka Wilcoxon Rank Sum Test
 
+For non-parametrically distributed datasets
+
+Assumptions
+1) Compared groups are Independent
+2) Data is continuous
+3) Both samples are Random
+
+```{r}
+wilcox.test(blood_storage$Median.RBC.Age, blood_storage$PreopPSA, conf.int = T,paired = F, formula = "1hs")
+
+```
 
 
 
