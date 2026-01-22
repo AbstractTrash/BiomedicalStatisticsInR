@@ -1,2 +1,1 @@
-# BiomedicalStatisticsInR
-Brandeis RBIF 111 Corse Work 
+Course Work for Brandeis RBIF 111 Biomedical Statistics in R

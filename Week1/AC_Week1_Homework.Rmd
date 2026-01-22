@@ -1,0 +1,361 @@
+---
+title: "ACallnan RBIF111 Week1"
+author: "Alyssa Callnan"
+date: "2026-01-16"
+output: html_document
+---
+
+```{r setup, include=FALSE}
+knitr::opts_chunk$set(echo = TRUE)
+```
+
+## Week 1 Homework
+
+**1. 25 points Create a function that calculates the mean of a numeric vector starting from the first element to the last. Then compare this to the results of the mean() R function.**
+
+```{r}
+myMean <- function(num=NULL){
+  total <- NULL
+  count <- 0
+  if (!is.null(num)) {
+    if (any(is.nan(num))) {return (NaN)}
+    if (any(is.na(num))) {return(NA)}
+    if (any(is.infinite(num))) {return(Inf)}
+    total<-sum(num);                         count <- length(num);
+    return(total/count)
+  }else{
+    return(NULL);}
+}
+```
+
+Some examples comparing myMean to the base mean function
+
+```{r}
+Tester1 <- c(1,7,12,386,14,457)
+Tester2 <- c(3.924,6,9.25,12,15)
+Tester3 <- c(1472,NA,23524,6034,1245)
+Tester4 <- c()
+Tester5 <- c(14,2562,58,123,Inf)
+Tester6 <- c(146,3568,2131,NaN,785)
+```
+
+```{r}
+print(myMean(Tester1));print (mean(Tester1))
+print(myMean(Tester2));print (mean(Tester2))
+print(myMean(Tester3));print (mean(Tester3))
+print(myMean(Tester4));print (mean(Tester4))
+print(myMean(Tester5));print (mean(Tester5))
+print(myMean(Tester6));print (mean(Tester6))
+```
+
+
+The results of myMean function is almost the exact same as the R base mean function! the only difference I had was when an empty vector is passed in I returned NULL where the base function returns a NA. 
+
+
+**2. 25 points Execute and explain the results of the following pieces of R code. For each of them – start R afresh, copy and paste code in R command prompt. Explain in detail what the code does, what is printed (or not printed) and why.**
+
+**Code Excerpt #1:**
+```{r}
+mat <- matrix(1:9, nrow = 3, ncol = 3)
+mat
+which.max(mat)
+#which.max(as.data.frame(mat))
+#mat[1:9,]
+#mat[,1:9]
+```
+
+line one creates a 3 by 3 matrix called mat and fills it starting in the top left filling columns first to the bottom right. No Recycling is needed.
+                1   4   7
+                2   5   8
+                3   6   9
+Line two finds the maximum value within the mat matrix and prints it as the function is the start of the line (varriableName <-) could go in front to assign the value instead of printing it.
+Line three returns the Error 'list' object cannot be coerced to type 'double'because which.max() expects a numeric vector while a data.frame is formatted as a list of columns.
+Lines 4 & 5 are very similar Line 4 says to print the rows 1 to 9 and Line 5 says to print the columns 1 through 9. But there are only 3 rows and only three columns so both give the same Error: subscript out of bounds.
+    
+    
+**Code Excerpt #2:**
+```{r}
+m <- matrix(c(1:5,NA,7,7,NA), nrow=3,ncol=3,byrow=T); print(m)
+numbers <- NULL
+for(i in 1:4){
+  #temp <- m[i,]
+  #numbers <- c(numbers, temp)
+}
+
+```
+
+line one creates a 3 by 3 matrix called m and fills it with the provided vector (1 through 5, NA, 7, 7, NA) starting in the top left filling rows first to the bottom right. No Recycling is needed.
+                1   2   3
+                4   5   NA
+                7   7   NA
+Line 2 creates a variable numbers with a starting value of NULL
+Line three is the start of a for loop that initializes variable i to iterate from 1 to 4 inclusive
+Inside of the for loop a variable named temp is initialized that takes in the value(s) of the matrix in the row of the current loop iteration or the i variable this is fine for iterations 1 2 and 3 but will give an out of bounds error because there is no 4th row. Also inside the loop we are assigning the numbers variable we made earlier by concatenating whatever is in the variable at the time with our temp variable. For example iteration 1 the temp variable is assigned m[1,] or row one of m (1, 2, 3) this will also get rid of the NULL value because NULL is present in the absence of objects and when the second iteration occurs temp is set to the second row (4, 5, NA) and then numbers which holds (1, 2, 3) is concatenated with temp turning numbers into (1, 2, 3, 4, 5, NA) this continues until werun into the out of bounds Error.
+
+
+
+**3. 25 points Select a dataset from GEO and download it using the GEO2R code. Then perform the following tasks:**
+```{r}
+
+
+if (!requireNamespace("BiocManager", quietly = TRUE))
+    install.packages("BiocManager")
+if (!requireNamespace("data.table", quietly = TRUE))
+    install.packages("data.table")
+if (!requireNamespace("tidyverse", quietly = TRUE))
+    install.packages("tidyverse")
+if (!requireNamespace("ggrepel", quietly = TRUE))
+    install.packages("ggrepel")
+library(tidyverse) 
+library(ggrepel) 
+library(GEOquery)
+library(Biobase)
+library(data.table)
+library(DESeq2)
+library(limma)
+library(GEOquery)
+library(org.Hs.eg.db)
+
+
+```
+
+
+```{r}
+myDIR <- getwd()
+
+GSE <- "GSE266550"
+gpl <- "GPL18573"
+gsms <- "01000011000"
+sml <- strsplit(gsms, split="")[[1]]
+```
+
+**a. Save the downloaded files to your working directory.**
+```{r}
+# load series and platform data from GEO
+
+gset <- getGEO(GSE, destdir = myDIR,GSEMatrix = TRUE)
+
+if(length(gset) > 1) idx <- grep(gpl, attr(gset, "names")) else idx <- 1
+    gset <- gset[[idx]]
+
+```
+
+**b. Reload the file into your R under a new object name.**
+
+```{r}
+rm(gset)
+GSEFile <- list.files(pattern = GSE) # finds file with the GSE# pattern
+gse_matrix <- getGEO(filename = GSEFile,GSEMatrix =TRUE) # uses found file to open
+
+```
+
+**c. With the newly loaded data set, add a column to it called “Subset_Comparison”. This column should contain a character annotation specifying the treatment and reference samples that were made in the fold change calculations that were performed.**
+
+```{r}
+Designation <- c()
+SplitGSMS<-strsplit(gsms,"")[[1]]
+for (i in SplitGSMS){
+  if(as.integer(i)==1){
+    Designation<- c(Designation,"Expr")
+  }else{
+    Designation<- c(Designation,"Ctrl")
+  }
+}
+
+GSEdf <- as.data.frame(gse_matrix)
+GSEdf$Subset_Comparison <- Designation
+
+```
+
+
+**d. Calculate average gene expression level for each sample. Plot them using the following visualizations: **
+
+**i. Histogram**
+```{r}
+gset <- getGEO("GSE143870", GSEMatrix =TRUE, getGPL=FALSE)
+if (length(gset) > 1) idx <- grep("GPL21185", attr(gset, "names")) else idx <- 1
+gset <- gset[[idx]]
+
+ExpressionData <-exprs(gset)
+
+ExpresMeans<- colMeans(ExpressionData)
+
+hist(ExpresMeans, xlab = "Gene Frequency")
+
+```
+**ii. Boxplot**
+```{r}
+boxplot(ExpresMeans)
+
+```
+**iii. Stripchart**
+```{r}
+stripchart(ExpresMeans,main = "Average Level of Expression by Sample", xlab = "Gene Frequency")
+
+```
+**iv. Stem-and-leaf**
+```{r}
+stem(ExpresMeans)
+
+```
+**v. Dotchart**
+```{r}
+dotchart(ExpresMeans,main = "Average Level of Expression by Sample", xlab = "Gene Frequency")
+
+```
+**vi. Sorted in ascending order**
+```{r}
+
+sorted_data <- ExpresMeans[order(ExpresMeans) ]
+dotchart(sorted_data,main = "Average Level of Expression by Sample", xlab = "Gene Frequency", ylab="Sample")
+
+```
+**Calculate average gene expression levels for each gene. Plot them using: **
+**i. Histogram**
+```{r}
+
+ExprByGene<- as.data.frame(t(ExpressionData)) # transpose rows/columns
+AvgExprByGene<- colMeans(ExprByGene)
+
+hist(AvgExprByGene, xlab = "Expression")
+
+
+```
+**ii. Boxplot**
+```{r}
+
+boxplot(AvgExprByGene,main = "Average Level of Expression by Gene", xlab = "Sample(s)", ylab = "Gene Frequency")
+```
+
+**iii. sorted in the ascending order**
+```{r}
+sorted_data <- AvgExprByGene[order(AvgExprByGene) ]
+
+dotchart(sorted_data,main = "Average Level of Expression by Gene", xlab = "Gene Frequency", ylab="Gene ID")
+
+```
+**Find genes with the highest and the lowest expression levels across all samples – capture their names and characteristic expression levels. For this portion of the question, you could look either for genes with lowest/highest average expression or for the ones with lowest/highest single expression measurement across all treatments. However, the average expression level is more biologically meaningful, as a single observation is more likely to be an error/outlier.**
+**Plot distributions of their expression levels across all samples using all visualization techniques practiced above.**
+I read this as plot the distributions of the maximum and minimum columns if that is incorrect please leave a note and Im happy to resubmit with the correct understanding of the question
+```{r}
+
+summary(AvgExprByGene) # See min and max beforehand for confirmation
+max_col_index <- which.max(AvgExprByGene)
+print(AvgExprByGene[max_col_index])
+
+min_col_index <- which.min(AvgExprByGene)
+print(AvgExprByGene[min_col_index])
+
+MinMaxOfData <- ExprByGene[,c(min_col_index, max_col_index)] 
+print(MinMaxOfData)
+
+hist( as.matrix(MinMaxOfData) )
+boxplot(MinMaxOfData)
+dotchart( as.matrix(MinMaxOfData) )
+# I want to get the samples from the same source onto a single line but dont know how
+stem( as.matrix(MinMaxOfData) )
+stripchart(MinMaxOfData)
+
+```
+
+
+**Create a volcano plot of the differential expression analysis that was performed on the downloaded data and describe how to interpret this plot. For this plot, use the ggplot2 plotting package as opposed to the base plotting functions.**
+
+```{r}
+#   Differential expression analysis with DESeq2
+library(DESeq2)
+
+# load counts table from GEO
+urld <- "https://www.ncbi.nlm.nih.gov/geo/download/?format=file&type=rnaseq_counts"
+path <- paste(urld, "acc=GSE266550", "file=GSE266550_raw_counts_GRCh38.p13_NCBI.tsv.gz", sep="&");
+tbl <- as.matrix(data.table::fread(path, header=T, colClasses="integer"), rownames="GeneID")
+
+# load gene annotations 
+apath <- paste(urld, "type=rnaseq_counts", "file=Human.GRCh38.p13.annot.tsv.gz", sep="&")
+annot <- data.table::fread(apath, header=T, quote="", stringsAsFactors=F, data.table=F)
+rownames(annot) <- annot$GeneID
+
+# sample selection
+gsms <- "01000011000"
+sml <- strsplit(gsms, split="")[[1]]
+
+# group membership for samples
+gs <- factor(sml)
+groups <- make.names(c("Control","Exprimental"))
+levels(gs) <- groups
+sample_info <- data.frame(Group = gs, row.names = colnames(tbl))
+
+# pre-filter low count genes
+# keep genes with at least N counts > 10, where N = size of smallest group
+keep <- rowSums( tbl >= 10 ) >= min(table(gs))
+tbl <- tbl[keep, ]
+
+ds <- DESeqDataSetFromMatrix(countData=tbl, colData=sample_info, design= ~Group)
+
+ds <- DESeq(ds, test="Wald", sfType="poscount")
+
+# extract results for top genes table
+r <- results (ds, contrast=c("Group", groups[1], groups[2]), alpha=0.05, pAdjustMethod ="fdr")
+
+tT <- r[order(r$padj)[1:250],] 
+tT <- merge(as.data.frame(tT), annot, by=0, sort=F)
+
+tT <- subset(tT, select=c("GeneID","padj","pvalue","lfcSE","stat","log2FoldChange","baseMean","Symbol","Description"))
+#write.table(tT, file=stdout(), row.names=F, sep="\t")
+
+ggplot() + geom_point(data=r, mapping = aes(x=log2FoldChange,y= -log10(r$padj),colour = (sign(log2FoldChange) + 3)/2 ))
+
+
+```
+
+**Create a MA plot of the data using the ggplot2 plotting package. Describe how to interpret this plot.**
+```{r}
+#plot log avg expression v log fold change
+ggplot()+ geom_point(data=r, mapping = aes( x = (r$baseMean), y= r$log2FoldChange))
+
+```
+on the X axis we have the counts of that gene on the y axis we have the log 2 fold change.
+The farther to the right on the X axis the higher the number of counts. The Y axis measures in distance from 0 (variance 2 and -2 are the same distance just opposite sides) and tells how differentially the gene is expressed.
+A very differentially expressed gene would be in the upper or lower right corners. 
+
+**4. 25 points Go to the UCI machine learning repository and select a data set. Then download the data and load it into R. For all of the columns in the data set, calculate the number of missing values, the mean, median, standard deviation. For categorical variables, calculate the counts for each feature. Visualize these results as boxplots. Describe any findings and why the calculated values may be different between each column.**
+
+Fisher, R. (1936). Iris [Dataset]. UCI Machine Learning Repository. https://doi.org/10.24432/C56C76.
+
+```{r}
+URL <- 'https://archive.ics.uci.edu/ml/machine-learning-databases/iris/iris.data'
+IrisData <- read.csv(URL, header = FALSE)
+
+colnames(IrisData) <- c("sepalLength", "sepalWidth", "petalLength", "petalWidth", "Class") # column names from Variables Table
+
+IrisData$TEST <- c("One","Two","Three") # A secondary non numeric value to display later on when creating a frequency table
+
+NumericCols <- sapply(IrisData, is.numeric)
+print(NumericCols)
+
+NAsByCol <- sapply(IrisData[,NumericCols], function(x) sum(is.na(x)))
+boxplot(NAsByCol, ylab="Number of NAs", xlab = "Column")
+
+MeansByCol <- sapply(IrisData[,NumericCols],mean)
+boxplot(MeansByCol, ylab="Mean of Column")
+print(MeansByCol)
+
+MedianByCol <- sapply(IrisData[,NumericCols], median,na.rm =T)
+boxplot(MedianByCol, ylab = "Median of Column")
+
+SDByCol <- sapply(IrisData[,NumericCols], sd ,na.rm =T)
+print(SDByCol)
+boxplot(SDByCol,ylab="Standard Deviation of Column")
+
+FreqTable<- as.data.frame (table(IrisData[,!NumericCols])) # This counts the unique combinations of the non numeric columns 
+
+print(FreqTable)                            
+FreqTable<- as.data.frame (table(IrisData[,"Class"])) # Another way to write specifying the column
+print(FreqTable)  
+
+```
+This data set is made of measurements from plants it has no missing values and measures 5 variables: Sepal Length(cm), Sepal Width(cm), Petal Length(cm), petal Width(cm), and Class aka the type of Iris.
+This data set has no missing values making the first box plot fairly unexciting as each column is the same.
+When it comes to mean, median, and standard deviation there is a fair amount of difference between the different columns but that is predictable as you are measuring different variables. I would expect, from my own knowledge of flowers, that on average the length of the petal and sepal to be higher than the width which will add into the differences.
+Although there are differences in the values there is likely some correlation between flowers with larger petals also having larger sepals just due to variables growth like light, nutrients, and water access. Along with that I would expect to see a correlation between the width and length of both petals and sepals We can see by looking at the standard deviations and means of each column that in general petals and sepals tend to be longer than wide with petal length having a the largest standard deviation meaning it varies in size the most.
+
