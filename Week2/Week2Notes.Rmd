@@ -1,0 +1,274 @@
+---
+title: "Week2Notes_ProbabilityDistribution"
+author: "ACallnan"
+date: "`r Sys.Date()`"
+output: html_document
+---
+
+```{r}
+# Set the CRAN Mirror automatically based on geography
+options(repos=c(CRAN="https://cloud,r-project.org"))
+```
+
+## Week2: Random Variables
+
+Conventional notation use caps for random varriables and lowercase for measured varriables
+
+example: radioactive sample measureing number N of alpha particles emmitted durring 1 second
+fundemental physics laws say a radioative atom will eventually decay and optically excited atom will eventually emit a photon. the same law says there is no way to tell when this will happen so the amount of tmes photons are detected in a second timeframe is random
+a number N of phone calls a call center receives in a given minute; or a number of node failures in a large compute farm during a given day.as long as we have, e.g. hundreds of thousands of customers in the call center, or thousands of nodes in the compute farm, we can assume that on average each customer has the same small probability to require assistance in any given minute, or any node has small probability of failure during any given day.
+If this assumption is correct, then the problem is exactly the same (mathematically) as when we have large number of radioactive atoms and each of them has a small probability to decay within any given 1-second window, so our random variables representing numbers of calls and numbers of failures should have the same properties.
+
+in gene expression random varriable X could be levels of expression of a gene by patient. If 1) we assume a mechanistic model that gene expression is reasonably tightly controlled by cellular machinery, 2) assume for a second that we know all those control mechanisms, 3) also assume that we know exactly full set of internal and environmental conditions a particular patient is exposed to and which serve as inputs to the above control mechanisms… there will be no randomness left. However, since the assumptions above (at least 2 and 3) do not hold, the observations of gene expression across multiple patients will definitely look to us as a random variable because we are missing so much information.
+
+IN most real cases we take a sample and use it to make assumptions about a population we use this randomized selection to generalize the total population if you take blood types of 500 people multiple times your counts would be different each time making it a random varribale.
+
+#Probability Distribution
+
+consider random varriable x of a coin toss P(X=H)+P(X=T)=0.5 probability of heads and tails are both 50%
+
+```{r}
+plot(c(0.5,0.5),type='h',lwd=3,xlim=c(0,3),ylim=c(0,1),xaxt='n',
+xlab="",ylab="Probability",cex.lab=1.5,cex.axis=1.5)
+axis(1,at=c(1,2),labels=c('H','T'),cex.axis=2)
+```
+
+**Bernoulli Trial**
+Two possible outcomes sucess(p) and failure(q) where p+q=1
+  Coin toss (Head vs Tail) (p=q=0.5)
+  Drawing Ace of Spades from the deck vs anything else (p=1/52;q=51/52 in a 52-card-deck)
+  Winning a lottery vs not winning (p=0.000...01;q=0.9999...99).
+
+A probability distribution comes in more handy with multiple possible outcomes: such as a discreet random varriable with many possible values or a continuous one.
+
+```{r}
+plot(c(0.5,0.5),type='l',pch=19,lwd=3,xlim=c(0,3),
+ylim=c(0,1),xaxt='n',yaxt='n',xlab="",
+ylab="Probability",cex.lab=1.5,cex.axis=1.5)
+axis(1,at=c(1,2),labels=c('a','b'),cex.axis=2)
+axis(2,at=0.5,labels="1/(b-a)",cex.axis=2)
+lines(c(1,1),c(0,0.5),lty=3,lwd=2)
+lines(c(2,2),c(0,0.5),lty=3,lwd=2)
+```
+This example shows a uniform probability distribution so a value within range w is proportional to w since the function is constant.
+
+FOr distributions f(x) the probability to observe a variable in a small interval [x,x+dx] is equal to f(x)dx 
+
+**Gaussian Distribution**
+
+50% of the data are within [μ−0.67σ,μ+0.67σ] interval
+68.3% - within 1σ
+95.4% - within 2σ
+99% - within 2.58σ
+99.7% - within 3σ
+
+Note that the distribution function must always be normalized: since the probability to observe one of all possible outcomes is 1, the distribution function across all possible outcomes should sum up to 1
+
+**Cumulative Distribution function**
+
+While the probability distribution (or probability density) f(x) tells us about the chances to observe a value x of the random variable, the CDF F(x) is defined as a probability to observe any value y<x. It thus follows that for any probability distribution its relation to the CDF is  a “sum” of the probabilities to observe all values below x
+
+# Digression: Combinatorics
+EX: we have 81 objects we want to randomly select 20 without replacement
+81*(81-1)*(81-2)*....(81-19)
+how many selections can be made regardless if the order of selected objects
+81*(81-1)*(81-2)*....(81-19)/20! or n*(n−1)*...*(n−k+1)/k!'
+
+R provides function choose(n,k) to compute this
+
+# Binomial Distribution
+assumption: a series of Bernoulli trails are performed with probability p to get heads and probability q to get tails and flip the coin n times what chance do we have to observe heads in exactly k out of n tosses is P^k^(1-p)^{n-k}^
+Any Sequence with that exact amount of k is equally probable
+
+1) Each Trial is independent
+2) no replacement
+
+```{r}
+k <- 0:15
+
+plot(k,choose(15,k)*0.2^k*0.8^(15-k), type='h',lwd=3,ylab="probability", cex.axis=1.5, cex.lab=1.5)
+
+
+```
+Z=X1+X2+...+Xn
+Z is a random variable for each individual trial X a result is recorded the sum of these results is our random varriable Z
+
+# Distribution Functions
+
+Functions with names starting with 'd' implement probability distribution itself
+ex:   dnorm() for normal   dunif() for uniform    and dbinom() for binomial
+```{r}
+plot(dnorm,from=-3,to=3)
+
+```
+this is the overloaded version of plot taking in a function and usinf from=, and to= to specify bounds of the x axis vs plot(vector)
+```{r}
+plot(sin,from=-5,to=5)
+
+```
+
+Sampling functions - you believe some variable  ex blood pressure has normal distribution with x mean and y variance we want to simulate a sample of 20 members of the population this is where r sampling functions come in. R convention they start with 'r'
+ex: rnorm(), runif(), rbinom()
+if you execute rnorm(20) r returns a vector of 20 values with mean 0 and variance 1 (default values) with the numbers in the vector influenced by the underlying normal distribution
+```{r}
+set.seed(1) # allows for reproducable random sampling 
+y<-rnorm(20); mean(y)
+y<-rnorm(20); mean(y)
+y<-rnorm(20); mean(y)
+
+```
+```{r}
+y <- rnorm(100); hist(y,breaks = 20)
+```
+## Week2: Population vs Sample Statistics COME BACK TO THIS
+
+Population mean ( μ ): the true mean of the entire population
+
+
+The sample mean ( x̅ ): as the sample size increases, gets closer and closer to the actual population mean
+
+# Week2: Hypothesis Testing
+
+Compare Two different samples and identify if the differences between the samples are pronounced enough to not be explained by chance
+
+```{r}
+if(!require("BiocManager", quietly = T))
+  install.packages("BiocManager")
+BiocManager::install("ALL")
+library(ALL)
+data(ALL)
+
+pData(ALL)[1:5,1:5] # peek at the top left of the data
+
+boxplot(pData(ALL)$age,cex.axis=2) # boxplot of all patients
+boxplot(age~sex,pData(ALL),cex.axis=2)
+
+hist(pData(ALL)$age, cex.axis=2)
+
+```
+
+how do we estimate if the observed difference could be explained by chance
+
+1) we must define a hypothesis ex: M and F are pulled from the same distribution
+2) Draw pairs of samples of the same size of M and F 
+3) compute the means of both samples and find the difference
+
+If we observe differences as large or larger than D often we can logically conclude the the observed difference is typical on the other hand if we always or almost always get a difference below our D value than we can conclude that observing D would be highly unlikely if the underlying distributions were the same
+This is an example of brute force re-sampling If we do not have the underlying data we can 
+1) assume the distribution is a bell curve
+2) Try to model the underlying population distribution using empirical distribution of the sample we have
+
+```{r}
+# ILLISTRATIVE NOT ACTUAL WAY TO PROCESS DATA
+# We are going to use the data present as a population data
+set.seed(1234)
+all.pdat <- pData(ALL) # save the dataframe for convenience
+m.ages <- all.pdat[all.pdat$sex=="M","age"] # get all male’s ages
+f.ages <- all.pdat[all.pdat$sex=="F","age"] # all female’s ages
+x.m <- sample(m.ages[!is.na(m.ages)],9) # random sample: 9 male ages
+x.f <- sample(f.ages[!is.na(f.ages)],11) # 11 random female ages
+x.m
+x.f
+
+stripchart(list(F=x.f,M=x.m),vertical = T)
+ori.diff<-mean(x.f)-mean(x.m)
+diff.sim <- numeric() # create an empty vector
+ge.cnt <- 0 # how many times resampled diff is greater than original
+n.sims <- 10000 # perform 10000 resamplings
+for ( i.sim in 1:n.sims ) { # in each iteration:
+ x.sim <- sample(m.ages[!is.na(m.ages)],20) # sample 20 ages…
+ #... assign them to two samples and compute diff between means
+ diff.sim[i.sim] <- mean(x.sim[1:9])-mean(x.sim[10:20])
+ if ( diff.sim[i.sim] >= ori.diff ) {
+ ge.cnt <- ge.cnt + 1
+ }
+}
+
+old.par <- par(mfrow=c(2,1),ps=20) # sets graphical parameters
+plot(sort(diff.sim),main=paste("Rank",
+  ge.cnt/n.sims),ylab="",
+  xlab=paste("one-sided t-test",
+  signif(t.test(x.f,x.m,alt="greater")$p.value,3)));points(n.sims-ge.cnt,ori.diff,
+  cex=4,col="red",pch=20)
+plot(hist(diff.sim,breaks=20,plot=F),main="",xlab=""); abline(v=ori.diff,lwd=2,col="red")
+
+par(old.par) # return to old graphical parameter
+```
+## Hypothesis testing: t-Test
+
+Formulate a null hypothesis generally assuming no effect we then evaluate the probability of observing the same or a more extreme value than one that was actually observed.
+The quantity chosen to test is called the test statistic and the probability to observe equal or more extreme test statistic is called the p-value.
+if the probability of the observation we observed is high under the null hypothesis we confirm the null otherwise if our data is very contradictory the null is rejected.
+we are asking if we made random sample of the population again how likely would it be for us to see a result as or more extreme
+the test statistic is calculated for the sample making it a random variable itself. In that case we can only speak on the probability that our test statistic exceeds a particular value the decision for this cut off is subjective a common cutoff if p-value of 0.05 or 5%
+
+Assumes underlying distributions are normal
+Can be one sample or two samples - for one sample we compare observed sample mean to expected mean
+with two samples we are comparing if the two samples have the same mean and variance or if they are different
+
+Are there genes in the all data set that exhibit significant gene expression levels between males and females
+
+```{r}
+exprs.p <- apply(exprs(ALL),1,function(x)t.test(x[pData(ALL)$sex=="F"],x[pData(ALL)$sex=="M"])$p.value)
+
+hist(exprs.p)
+```
+```{r}
+plot(sort(exprs.p),log="y",ylab="p-value",main="Men vs Women gene expression t-test results")
+```
+```{r}
+boxplot(exprs(ALL)["37583_at",]~pData(ALL)$sex)
+```
+We apply T Test to each row of the matrix
+The point plot shows the pvalue of all genes expressed between men and women we select a gene to look at in a box plot with a low p-value (this gene is on the Y chromosome)
+
+## Testing for data normality
+
+QQplots or
+
+Shapiro-Wilk Test - tests if x~1~ ... x~n~ is normally distributed
+
+
+```{r}
+install.packages("medicaldata")
+library(medicaldata)
+head(blood_storage)
+
+```
+
+Function to loop through data table (DT) specified columns (cols) and performs a Shapiro-Wilk Test
+```{r}
+normalityfindR <- function(DT, cols){
+  finDT <- data.table()
+  for(i in 1:length(cols)){
+    if(length(table(as.numeric(DT[[cols[i]]]))) > 1){
+    test <- shapiro.test(as.numeric(DT[[cols[i]]]))
+    if(test$p.value < 0.05){
+      distribution <- "Not normally distributed"
+    }else{
+      distribution <- "normally distributed"
+    }
+    Nobs <- sum(!is.na(DT[[cols[i]]]))
+    DT2 <- data.table(method = test$method,
+                      pvalue = test$p.value,
+                      variable = colnames(DT[,cols[i], with = FALSE]),
+                      normality = distribution,
+                      NumberObservations = Nobs
+    )
+    finDT <- rbind(finDT,DT2)
+    } else {
+      print(paste("Aw Snap. All values in", colnames(DT)[cols[i]], "are identical"))
+    }
+  }
+  return(finDT)
+}
+
+library(data.table)
+normalityfindR(DT=as.data.table(blood_storage),cols=c(2,6,12,20))
+
+```
+# Mann-Whitney U Test
+
+
+
+
