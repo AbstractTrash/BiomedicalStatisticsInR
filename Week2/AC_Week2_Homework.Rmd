@@ -1,0 +1,237 @@
+---
+title: "ACallnanWeek2HW"
+author: "ACallnan"
+date: "`r Sys.Date()`"
+output: html_document
+---
+```{r}
+# Set the CRAN Mirror automatically based on geography
+options(repos=c(CRAN="https://cloud,r-project.org"))
+if (!require("BiocManager", quietly = TRUE))
+     install.packages("BiocManager")
+if (!require("ggplot2", quietly = TRUE))
+     install.packages("ggplot2")
+if (!require("tidyr", quietly = TRUE))
+     install.packages("tidyr")
+
+library(BiocManager) 
+library(ggplot2)
+library(tidyr)
+
+
+```
+
+**Explore the notion of chance and how it applies to significance measures. Understand the role of assumptions made by specific tests (i.e. t-test). All questions must include a plot of the results, an interpretation of the results, a description of the code, and a description of how the code works for full credit.**
+
+**For this homework assignment, you will need to download a data set from the UCI machine learning repository. Separate the data set you downloaded into two groups by the outcome variable that is being studied. For most of the data sets in the UCR machine learning repository, most of the time, this will be categorical variable in the “last column” in the data set. If more than one outcome was studied, use the one with the greatest number of records. Then do the following:**
+```{r}
+# Grab Red and white wine quality CSV from UCI Database
+url_red <- "https://archive.ics.uci.edu/ml/machine-learning-databases/wine-quality/winequality-red.csv"
+url_white <- "https://archive.ics.uci.edu/ml/machine-learning-databases/wine-quality/winequality-white.csv"
+
+# Read CSV to data set
+DSRed <- read.csv(url_red, header = T, sep=";" )
+DSWhite <- read.csv(url_white, header = T, sep=";")
+
+#Add A column for wine color to seperate with later on
+DSRed$color = c("red")
+DSWhite$color = c("white")
+
+# Combine Red and white wines into one data set
+WineQualDS <-rbind(DSRed, DSWhite)
+
+# Clean up variables not used later
+rm(DSRed,DSWhite, url_red,url_white)
+
+```
+
+
+**1. 20 points Perform normality tests for each data feature. At a minimum, these normality tests should include a Shapiro-Wilks normality test along with a qq-plot. Describe the results of these tests.**
+
+
+```{r}
+ShapPVal <- function(column, alpha =0.05)
+{
+  # Runs shapiro Wilks Test on the column selected
+  ColShapRes <- shapiro.test(column)
+  # Grab the PValue determined by the test
+  p.value <- ColShapRes$p.value
+  
+  # If Pvalue is below the alpha (set at 0.05 without change) reject null (that data is normal)
+  if(p.value >= alpha){
+    result<- paste("The Data is Normally Distributed with a PValue of:", p.value )}
+  else{
+    result<- paste("The Data is NOT Normally Distributed with a PValue of:", p.value)}
+  return(result)
+}
+```
+
+```{r}
+# identify which variables in dataset are numeric and grab just those for the test
+NumericCols <- sapply(WineQualDS,is.numeric)
+
+# The Shapiro test can not be run on data that is greater than 5k samples
+# To continue using this data set I will make a random sample of 5000 to use
+# I will use a seed for reproducability
+
+set.seed(6563)
+
+TrimmedWineQualDS <- WineQualDS[sample(nrow(WineQualDS), size = 5000, replace = F),]
+
+JustNumericsDF <- TrimmedWineQualDS[,NumericCols]
+
+apply(JustNumericsDF, MARGIN =2,FUN=ShapPVal)
+
+#Use a for loop here to get both the column name and the data for the QQ Plot
+for (col in colnames(JustNumericsDF))
+{
+  columnData<-JustNumericsDF[,col]
+  qqnorm(columnData, main = paste(col, "QQ Plot"), pch=20)
+  qqline(columnData,col="red",lwd=2)
+}
+
+```
+
+
+The Results of our Shapiro-Wilks test on this data set provided P values that were less than 0.05 or 5% for every numeric column. The Shapiro-Wilks test has the null hypothesis that the underlying data structure is normally distributed since all of the P Values we received are, quite significantly, below this we can reject the null hypothesis and say that the data is NOT normally distributed.
+
+This is further shown in the QQ plots where we have a line showing where the points would fall if the data were normally distributed and then plotting the actual observed data on top to see how well they compare. Most of the data sets have a potion of points that fit the line well generally within the theoretical quantiles of -2 to 2 but tend to curve up from the "normal line" in the higher and lower quantiles in a way that is significant enough for us to say our data does not follow that linear path.
+
+
+**2. 20 points Create a box plot with each column of the data set on the x-axis, the value of the columns on the y-axis, and colored by the outcome that is being studied.**
+
+```{r}
+
+# this includes all of the columns but is hard to read
+df_long <- TrimmedWineQualDS %>% 
+  pivot_longer(
+    cols= -color,
+    names_to = "variable",
+    values_to = "values"
+  )
+ggplot(df_long, aes(x=variable,y=values, fill= color))+
+  geom_boxplot()+
+  labs(title= "Wine Data by Color") +
+  theme_minimal()
+
+# split data into two groups based on Y value spread for better visualization
+col.names<- colnames(TrimmedWineQualDS)
+BigYColNames <- col.names[c(4,6,7,13)]
+smallYColNames <- col.names[c(1:3,5, 8:13)]
+
+dfBIGY <-TrimmedWineQualDS[c(BigYColNames)] 
+longdfBIGY <- dfBIGY %>% 
+  pivot_longer(
+    cols= -color,
+    names_to = "variable",
+    values_to = "values"
+  )
+ggplot(longdfBIGY, aes(x=variable,y=values, fill= color))+
+  geom_boxplot()+
+  labs(title= "Wine Data by Color (Larger Y spread variables)") +
+  theme_minimal()
+
+
+dfSMY <-TrimmedWineQualDS[c(smallYColNames)] 
+longdfSMY <- dfSMY %>% 
+  pivot_longer(
+    cols= -color,
+    names_to = "variable",
+    values_to = "values"
+  )
+ggplot(longdfSMY, aes(x=variable,y=values, fill= color))+
+  geom_boxplot()+
+  labs(title= "Wine Data by Color (Smaller Y spread variables)") +
+  theme_minimal()
+
+rm(df_long, dfBIGY, dfSMY,longdfBIGY,longdfSMY, BigYColNames, col, col.names,columnData,smallYColNames) #Clean up environment
+
+```
+
+
+**3. 20 points Perform hypothesis tests comparing paired columns of the partitioned data set. You will need to determine which hypothesis test to perform based on your normality test results.**
+
+I will be using the Mann Whitney U test for my hypothesis testing as the assumptions are
+  
+  1) Two independent and random groups
+  2) Independently measured
+  3) non normally distributed  <- this is a key takeaway from Q1
+  
+Our Null hypothesis is that the medians of the two samples are the same while our alternate hypothesis is that they are different 
+We will use the classic alpha of 0.05
+  
+I am slightly confused on the question here by paired columns doesnt mean paired data in my mind but for proof of concept were the data paired say a before and after measurement we would use the paired = T perameter when calling wilcox.test to run a wilcoxon signed rank test instead of the unpaired mann whitney U test here
+
+
+```{r}
+# Proof of concept I know you can do this with one line but I dislike the output because it doesnt list the varriables correctly.
+#MannWhitneyU.RES <- lapply(TrimmedWineQualDS, function(x) {if (is.numeric(x)){
+#    wilcox.test(x ~ TrimmedWineQualDS$color)
+#     }
+#  })
+#print(MannWhitneyU.RES)
+
+wilcox.test(fixed.acidity ~ color, TrimmedWineQualDS)
+wilcox.test(volatile.acidity ~ color, TrimmedWineQualDS)
+wilcox.test(citric.acid ~ color, TrimmedWineQualDS)
+wilcox.test(residual.sugar ~ color, TrimmedWineQualDS)
+wilcox.test(chlorides ~ color, TrimmedWineQualDS)
+wilcox.test(free.sulfur.dioxide ~ color, TrimmedWineQualDS)
+wilcox.test( density ~ color, TrimmedWineQualDS)
+wilcox.test(pH ~ color, TrimmedWineQualDS)
+wilcox.test(sulphates ~ color, TrimmedWineQualDS)
+wilcox.test(alcohol ~ color, TrimmedWineQualDS)
+wilcox.test(quality ~ color, TrimmedWineQualDS)
+
+```
+
+
+**4. 40 points Select a column of the data set with the greatest variance and overlap between outcome groups. Take a random sampling of the data with different sample sizes (say, 10, 15, 20 samples) from both groups. Then perform a hypothesis test between both groups and retain the p-value. Repeat this process 1000 times. For each iteration, save the p-values in a vector called Pvals. Then plot the distribution of significance tests for each re-sampling. Repeat this process with the column with the least variance and overlap between outcome groups. Explain the results and the differences between both simulations.**
+
+For overlapping data column I will use the alcohol variable and for most variance the total sulfur dioxide variable.
+
+```{r}
+#Plot to remind us of how these variables look from the population
+ggplot(TrimmedWineQualDS, aes(x=color,y=alcohol, fill= color))+
+  geom_boxplot()+
+  labs(title= "Wine Data by Color") +
+  theme_minimal()
+
+ggplot(TrimmedWineQualDS, aes(x=color,y=total.sulfur.dioxide, fill= color))+
+  geom_boxplot()+
+  labs(title= "Wine Data by Color") +
+  theme_minimal()
+
+ColorSplit<- split(TrimmedWineQualDS, TrimmedWineQualDS$color)
+redWineDF <- ColorSplit[['red']]
+whiteWineDF <- ColorSplit[['white']]
+
+
+
+run1000 <- function(PopulationA, PopulationB)
+{
+  pvals <- c()
+  for(i in 1:1000){
+    SampleA <- sample(PopulationA, 20, replace =F)
+    SampleB <- sample(PopulationB, 20, replace =F)
+    #exact = false is used due to the variable alcohol having duplicate values R will generally make an approximation for the p-value 
+    res<-wilcox.test(SampleA,SampleB,paired =F, exact = F)
+    pvals <- c(pvals, res$p.value)
+    
+  }
+  return(pvals)
+}
+
+TSD.PVal1000 <-run1000(redWineDF$alcohol,whiteWineDF$total.sulfur.dioxide)
+A.PVal1000 <-run1000(redWineDF$alcohol,whiteWineDF$alcohol)
+
+plot(TSD.PVal1000)
+plot(A.PVal1000)
+
+```
+There is a very clear difference between the two plots.
+Here alcohol is the variable we expect not to be different between groups. The p-values observed for random samples of (20ea.) red and white wines alcohol content were all over the plot with pvalues approaching 1 in some tests and approaching 0 in others. Overall there is no clear pattern in these p-values and the likelihood you would reject the null is fairly low.
+For the Total Sulfur Dioxide variable the vast majority of the p-values recorded fall around the zero index on the Y axis meaning there is a high likelihood to observe a p-value that will reject our null hypothesis. Along with that the variation within the p-values themselves is much smaller in this graph and the Y axis is much more compact showing there was much more variation between the mean values of total sufur dioxides than there is in alcohol content between wine colors.
+
+
+
