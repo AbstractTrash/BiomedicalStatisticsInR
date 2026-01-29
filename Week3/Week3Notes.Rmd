@@ -171,3 +171,36 @@ Residuals vs Leverage shows how much a fit is effected by outlier points. Levera
 To determine if a certain point has a large impact on the fit line we can check cooks distance. Cooks distance is also plotted on the leverage vs residuals plot as the red line, Data points with higher cooks distance will have a larger effect in the final regression model.
 
 From this data we can identify data point 16007 as a high likelyhood of skewing the fit line as it has high leverage, is a far distance from the cooks distance line, and a large residual (distance from 0 Y)
+
+**NEXT WEEK**
+Quantitative way to characterize signififance of the effect on the independant variable in a linear model. anova()
+
+for now we are just going to look at the p-value to see what the probability to observe the effect of magnitude we observed or greater.
+Another important variable in the output is the sum of squares of the residuals which shows how much unexplained varrance we have left after we fit our model
+
+```{r}
+anova(lm.34852.g.at)   
+names(anova(lm.34852.g.at))
+anova(lm.34852.g.at)$"Pr(>F)"[1]
+```
+Note not all effects are necessarily signifigant another gene from this dataset for example:
+
+```{r}
+plot(exprs(ALL)["37138_at",],
+ as.numeric(days2remiss),
+ xlab="Gene Expression",
+ ylab="Days-to-remission")
+
+anova(lm(D2R~G,data.frame(
+ G=exprs(ALL)["37138_at",],
+ D2R=as.numeric(days2remiss))))
+
+
+
+```
+
+
+
+
+
+
