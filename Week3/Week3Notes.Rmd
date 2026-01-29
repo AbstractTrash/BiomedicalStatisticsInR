@@ -1,0 +1,173 @@
+---
+title: "Week3Notes"
+author: "ACallnan"
+date: "`r Sys.Date()`"
+output: html_document
+---
+##Statistical Independance
+
+Random variables X and Y are considered independent when the probability to observe a specific X value does not depend on the realization of Y, X tells us nothing about Y
+
+Some trivial examples
+  - 2 gausian random variables X and Y
+  - 10,000 times (or patients)
+
+```{r}
+x <- rnorm(10000,mean=10,sd=3)                          # simulate sampling from X 10000 times
+y <- rnorm(10000,mean=10,sd=3)                          # simulate measuring Y 10000 times
+br<- -5:25                                              # set manually bins for histograms
+hx <- hist(x,breaks=br,plot=F)                          # save histogram of X, don’t plot
+hy <- hist(y,breaks=br,plot=F)                          # save histogram of Y, don’t plot
+old.par <-par(mfrow=c(1,2))                             # prepare to draw 2 plots in one row
+# now plot histograms side by side (they better have same bins, we ensured that):
+barplot(rbind(hx$density,hy$density),beside=T,
+col=c(rgb(0,0.2,1),rgb(0,1,0.3)),legend=c('X','Y'),
+main='Empirical distributions of X and Y',names=br[-1])
+plot(x,y,xlab='X values',ylab='Y values',main='X vs Y scatterplot',pch=19,cex=0.3)
+par(old.par)  
+
+range.7 <- x > 6.8 & x < 7.2 # select instances where X is close to 7
+range.13 <- x > 12.8 & x < 13.2 # instances where X is close to 13
+# take only Y where X~7 and calculate their empirical distribution:
+hy.7 <- hist(y[range.7],breaks=br,plot=F)
+# select only Y where X~13 and calculate the empirical distribution:
+hy.13 <- hist(y[range.13],breaks=br,plot=F)
+# plot overall distribution of Y and conditional distributions,
+# P(Y|X=7) and P(Y|X=13) side by side
+barplot(rbind(hy$density,hy.7$density,hy.13$density),
+beside=T,col=c(rgb(0,1,0.3),rgb(0,0.28,1),rgb(0,0.8,1)),
+legend=c('Y','Y|X=7','Y|X=13'),
+main='Empirical distributions of X and Y',names=br[-1])
+t.test(y[range.7],y[range.13])
+t.test(y[range.7],y)
+```
+
+```{r}
+
+x <- rnorm(10000,mean=10,sd=sqrt(5))
+y <- x # initialize y with x
+x <- x + rnorm(10000,sd=2)
+y <- y + rnorm(10000,sd=2)
+
+br<- -5:25 # set manually bins for histograms
+hx <- hist(x,breaks=br,plot=F) # save histogram of X, don’t plot
+hy <- hist(y,breaks=br,plot=F) # save histogram of Y, don’t plot
+old.par <-par(mfrow=c(1,2)) # prepare to draw 2 plots in one row
+# now plot histograms side by side (they better have same bins, we ensured that):
+barplot(rbind(hx$density,hy$density),beside=T,
+col=c(rgb(0,0.2,1),rgb(0,1,0.3)),legend=c('X','Y'),
+main='Empirical distributions of X and Y',names=br[-1])
+plot(x,y,xlab='X values',ylab='Y values',main='X vs Y scatterplot',pch=19,cex=0.3)
+par(old.par)
+
+range.7 <- x > 6.8 & x < 7.2
+range.13 <- x > 12.8 & x < 13.2
+hy.7 <- hist(y[range.7],breaks=br,plot=F)
+hy.13 <- hist(y[range.13],breaks=br,plot=F)
+barplot(rbind(hy$density,hy.7$density,hy.13$density),
+beside=T,col=c(rgb(0,1,0.3),rgb(0,0.28,1),rgb(0,0.8,1)),
+legend=c('Y','Y|X=7','Y|X=13'),
+main='Empirical distributions of X and Y',names=br[-1])
+```
+
+
+## linear modeling
+
+The linear model is finding a straight line that best fits for the entire data set.
+
+We are finding as many of the variables that we can to give us the most accurate prediction of y. One common way to dos this is minimizing the sum of squares ∑~i~ϵ^2^~i~
+  
+the idealized case is y~i~=β~0~+β~1~x~i~
+but in reality we also have another variable for noise
+
+In statistics "linear" is in respect to its parameters not random variables. the random variables can be subjected to non linear transformations and the model will remain "linear".
+**Equation is a linear combination of parameters not a linear relationship between x and y**
+
+## Maximum Likelyhood Estimator (MLE)
+
+Find an optimal way to fit distribution to the data. Look at each data point and see how likely it is to receive that point based on the model we are fitting assuming the likelyhood to recieve each data point is normally distributed around the linear model.
+
+$$ f(x|\mu\sigma^2) = \frac{1}{\sqrt{2\pi\sigma}}exp(-\frac{(x-\mu)^2}{2\sigma^2})$$
+this function finds the family of distributions of x based on a pair of fixed $\mu$ and $\sigma$ variables
+
+if two variables are completely unrelated we can use this function saying the probability of Y based on X is the same as the probability of just Y 
+$$ P(Y|X) =P(Y)$$
+# Linear Regression
+
+**Evaluating a linear model first time**
+```{r}
+library(ALL); data(ALL)
+ALL.pdat <- pData(ALL)
+date.cr.chr <- as.character(ALL.pdat$date.cr)
+diag.chr <- as.character(ALL.pdat$diagnosis)
+date.cr.t <- strptime(date.cr.chr,"%m/%d/%Y")
+diag.t <- strptime(diag.chr,"%m/%d/%Y")
+days2remiss <- as.numeric(date.cr.t - diag.t)
+plot(exprs(ALL)["34852_g_at",], as.numeric(days2remiss),
+    xlab="Gene Expression", ylab="Days-to-remission")  
+
+```
+```{r}
+exprs.34852 <- exprs(ALL)["34852_g_at",]
+d2r.34852 <- data.frame(G=exprs.34852,D2R=days2remiss)
+lm.34852.g.at <- lm(D2R~G,d2r.34852)  
+names(lm.34852.g.at)
+coef(lm.34852.g.at)
+print(lm.34852.g.at)
+
+
+
+plot(exprs(ALL)["34852_g_at",],
+as.numeric(days2remiss),
+xlab="Gene Expression",
+ylab="Days to remission") +
+points(d2r.34852$G[!is.na(d2r.34852$D2R)],
+predict(lm.34852.g.at),
+col="red",pch=20)
+```
+## Quanlity control
+
+Quantile quantile plots - a qqplot showing a clean diagonal will support the null that it is normal
+
+the normal distribution here is of all of the residual values (dist from each point to regression line)
+
+Stronly non-normal residulas suggest an issue in the fitting of the model
+
+```{r}
+qqnorm(resid(lm.34852.g.at))
+qqline(resid(lm.34852.g.at))
+hist(resid(lm.34852.g.at))
+shapiro.test(resid(lm.34852.g.at))$p.value
+```
+if our predictions were perfect and there was no noise (all residuals = 0) then all the points would fall directly on the x=y line
+```{r}
+plot(fitted(lm.34852.g.at), d2r.34852[!is.na(d2r.34852$D2R),"D2R"],
+     xlab="Fitted",ylab="Observed")
+abline(0,1,lty=2,col="red")
+```
+This figure shows some issues with the fit, while the distribution is normal the residuals of higher D2R values tends to have higher variance
+
+From this we can suggest there may be another variable to properly account for these differences or that data transformation may be needed (ex: log D2R to stabilize variance)
+
+Another view of the above data
+```{r}
+plot(fitted(lm.34852.g.at),
+resid(lm(D2R~G,d2r.34852)),
+xlab="Fitted",ylab="Residuals")+
+abline(h=0,lty=2,col='red')
+```
+
+If you simply execute plot() command with “lm” object as an argument, a series of diagnostic plots will be generated as shown below:
+```{r}
+old.par <- par(mfrow=c(2,2),ps=16)
+par(mar=c(2,2,2,2))
+plot(lm.34852.g.at)
+par(old.par)
+```
+
+Scale-Location is similar to Residuals vs Fitted except uses the sqrt of standardized residuals. we are looking for no patterns for a good fit.
+
+Residuals vs Leverage shows how much a fit is effected by outlier points. Leverage measures whether or not an X value observed is an outlier, the higher the value teh more distant from the center of that Xs observations. These can have a strong and undue influence on the fit, but it does not necessarily confirm that.
+To determine if a certain point has a large impact on the fit line we can check cooks distance. Cooks distance is also plotted on the leverage vs residuals plot as the red line, Data points with higher cooks distance will have a larger effect in the final regression model.
+
+From this data we can identify data point 16007 as a high likelyhood of skewing the fit line as it has high leverage, is a far distance from the cooks distance line, and a large residual (distance from 0 Y)
